@@ -4,6 +4,8 @@
 
 A web-based rental listing platform connecting students of **Presbyterian University of East Africa** to vacant houses in **Thogoto and Kikuyu**, Kenya. Students browse, filter, save favourites and contact landlords; landlords and agents post and manage listings; administrators moderate. Payments, leases and in-app chat are out of scope for the first release.
 
+![Migrate home page](docs/home.png)
+
 ## Stack
 
 Static HTML5 / CSS3 / vanilla JavaScript front end, Supabase (Auth, Postgres, Storage) back end, Google Maps for maps (OpenStreetMap/Leaflet fallback when no key is set). There is no build step. The existing architecture already matched the proposal, so it was kept rather than rewritten.
