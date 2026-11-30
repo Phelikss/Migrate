@@ -10,7 +10,7 @@ Static HTML5 / CSS3 / vanilla JavaScript front end, Supabase (Auth, Postgres, St
 
 ## Run locally
 
-Prerequisites: Node 18+.
+Prerequisites: Node 22.22+.
 
 ```bash
 npm install        # dev dependency only: jsdom, used by the tests
