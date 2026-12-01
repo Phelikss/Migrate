@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 
@@ -11,7 +10,7 @@
     <meta name="description" content="Find vacant bedsitters, single rooms and apartments near Presbyterian University of East Africa in Thogoto and Kikuyu. Real rent in KES and direct landlord contacts.">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href="images/pic.jpeg">
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png">
 
     <!-- SEO -->
     <link rel="canonical" href="index.html">
@@ -34,14 +33,15 @@
         href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
     >
 
-    <!-- Stylesheets -->
+    <!-- Stylesheets (home-redesign.css only affects this page) -->
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/Home.css">
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="manifest.json">
 </head>
 
-<body>
+<body class="home">
 
     <!-- Skip Navigation -->
     <a class="skip-link" href="#main">Skip to content</a>
@@ -50,7 +50,7 @@
     <header class="site-header">
         <div class="container">
 
-            <a class="logo" href="index.html">Migrate</a>
+            <a class="logo" href="index.html"><img class="logo-image" src="images/favv.jpeg" alt="">Migrate</a>
 
             <nav class="nav" id="nav" aria-label="Main"></nav>
 
@@ -59,37 +59,50 @@
 
     <main id="main">
 
+        <!-- Hero -->
         <section class="hero">
             <div class="container">
 
-                <div>
-                    <span class="pill">Thogoto &amp; Kikuyu</span>
+                <div class="hero-copy">
+                    <span class="pill">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        Thogoto &amp; Kikuyu
+                    </span>
 
-                    <h1>Find your next digs near campus.</h1>
+                    <h1>Find a place that feels like home, near campus.</h1>
 
                     <p>
-                        Migrate lists vacant houses around Presbyterian University
-                        of East Africa. Compare rent in KES, see photos and the
-                        location on a map, and contact the landlord directly.
+                        Moving for university is a lot. Migrate lists vacant houses
+                        around Presbyterian University of East Africa, so you can
+                        compare rent in KES, see real photos and the location on a
+                        map, and talk to the landlord yourself.
                     </p>
 
-                    <a class="btn btn-lg" href="listings.html">
-                        Browse available houses &rarr;
-                    </a>
+                    <div class="hero-actions">
+                        <a class="btn btn-lg" href="listings.html">Browse available houses</a>
+                        <a class="hero-link" href="#search-form">Or search by rent and type</a>
+                    </div>
                 </div>
 
-                <img
-                    class="hero-photo"
-                    src="images/hero.jpg"
-                    alt="A furnished room"
-                    width="736"
-                    height="981"
-                    fetchpriority="high"
-                >
+                <div class="hero-media">
+                    <img
+                        class="hero-photo"
+                        src="images/hero.jpg"
+                        alt="A furnished student room with a bed, a blue sofa and a large window"
+                        width="736"
+                        height="981"
+                        fetchpriority="high"
+                    >
+                    <p class="hero-chip">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        Houses near Presbyterian University of East Africa
+                    </p>
+                </div>
 
             </div>
         </section>
 
+        <!-- Search -->
         <div class="container finder">
 
             <form
@@ -100,7 +113,7 @@
             >
 
                 <label>
-                    Search
+                    <span class="lbl">Where</span>
                     <input
                         id="q"
                         type="search"
@@ -110,14 +123,14 @@
                 </label>
 
                 <label>
-                    House type
+                    <span class="lbl">House type</span>
                     <select id="type">
                         <option value="">Any type</option>
                     </select>
                 </label>
 
                 <label>
-                    Max rent (KES / month)
+                    <span class="lbl">Max rent (KES / month)</span>
                     <input
                         id="max-rent"
                         type="number"
@@ -128,11 +141,12 @@
                     >
                 </label>
 
-                <button class="btn" type="submit">Search</button>
+                <button class="btn" type="submit">Search houses</button>
 
             </form>
         </div>
 
+        <!-- How it works -->
         <section class="section">
             <div class="container">
 
@@ -177,6 +191,57 @@
             </div>
         </section>
 
+        <!-- Photo gallery: illustrative accommodation photos, not active listings -->
+        <section class="section gallery-section" aria-labelledby="gallery-title">
+            <div class="container">
+
+                <div class="section-head">
+                    <div>
+                        <h2 id="gallery-title">Picture your next place</h2>
+                        <p>From practical kitchens to welcoming outdoor spaces, imagine a home that fits your student life. Photos are illustrative, not current listings.</p>
+                    </div>
+                    <a class="btn btn-outline" href="listings.html">Explore available homes</a>
+                </div>
+
+                <div class="gallery">
+                    <figure>
+                        <img src="images/10.jpeg" alt="Single-storey rental homes with paved outdoor space" loading="lazy" decoding="async">
+                        <figcaption>A private entrance and room to step outside.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/11.jpg" alt="Apartment buildings along a shared walkway" loading="lazy" decoding="async">
+                        <figcaption>A walkway connecting neighboring apartments.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/12.jpeg" alt="Apartment building with balconies and a gated entrance" loading="lazy" decoding="async">
+                        <figcaption>Balconies offer a little space outdoors.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/13.jpg" alt="Multi-storey apartment building with colorful balconies" loading="lazy" decoding="async">
+                        <figcaption>Colorful balconies add character to the building.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/2.jpeg" alt="Multi-unit apartment building with balconies and ground-floor doors" loading="lazy" decoding="async">
+                        <figcaption>Find a layout that works for your routine.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/5.jpeg" alt="Tall apartment building viewed from below" loading="lazy" decoding="async">
+                        <figcaption>More room options in a multi-storey home.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/6.jpeg" alt="Compact kitchen with wooden cabinets and a counter" loading="lazy" decoding="async">
+                        <figcaption>A practical kitchen for everyday meals.</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="images/7.jpeg" alt="Open courtyard between apartment buildings" loading="lazy" decoding="async">
+                        <figcaption>An open courtyard between the apartments.</figcaption>
+                    </figure>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Recently added (filled by js/home.js) -->
         <section class="section band" id="latest">
             <div class="container">
 
@@ -192,10 +257,12 @@
             </div>
         </section>
 
+        <!-- Students and landlords -->
         <section class="section">
             <div class="container two-col">
-                <div class="panel">
+                <div class="panel panel-students">
                     <h2>For students</h2>
+                    <p class="panel-intro">Settling in is easier when you know where you are going to live.</p>
                     <ul class="ticks">
                         <li>One place to compare houses instead of scattered posts and notices</li>
                         <li>Rent shown in KES, with house type and bedrooms</li>
@@ -206,6 +273,7 @@
                 </div>
                 <div class="panel panel-dark">
                     <h2>For landlords &amp; agents</h2>
+                    <p class="panel-intro">Reach students who are looking near campus right now.</p>
                     <ul class="ticks">
                         <li>List a vacant house with photos in a few minutes</li>
                         <li>Students contact you directly by call or WhatsApp</li>
@@ -217,10 +285,17 @@
             </div>
         </section>
 
-        <section class="section trust">
+        <!-- Trust -->
+        <section class="section trust" aria-labelledby="trust-title">
             <div class="container">
-                <h2>About trust on Migrate</h2>
-                <p>New listings are checked by a Migrate administrator before they appear publicly. This is a moderation review, not a guarantee: Migrate does not independently verify landlords or properties, and it does not handle rent payments. Always view a house in person before you pay anything.</p>
+                <div class="trust-box">
+                    <svg class="trust-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+                    <div>
+                        <h2 id="trust-title">About trust on Migrate</h2>
+                        <p>New listings are checked by a Migrate administrator before they appear publicly. This is a moderation review, not a guarantee: Migrate does not independently verify landlords or properties, and it does not handle rent payments.</p>
+                        <p class="trust-warn"><strong>Always view a house in person before you pay anything.</strong></p>
+                    </div>
+                </div>
             </div>
         </section>
     </main>

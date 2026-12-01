@@ -9,15 +9,18 @@ const { loadPage, fixtures, text, U } = require("./helpers/dom");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const titles = (d, sel = "#grid h3") => [...d.querySelectorAll(sel)].map(text).sort();
 
-test("every page uses the supplied JPEG favicon", () => {
+test("every page uses the supplied image for its logo and PNG favicon", () => {
   const root = path.resolve(__dirname, "..");
   const pages = fs.readdirSync(root).filter((file) => file.endsWith(".html"));
   assert.ok(pages.length > 0, "HTML pages exist");
   for (const page of pages) {
     const html = fs.readFileSync(path.join(root, page), "utf8");
-    assert.match(html, /<link rel="icon" type="image\/jpeg" href="images\/pic\.jpeg">/, `${page} declares the favicon`);
+    assert.match(html, /<link rel="icon" type="image\/png" sizes="64x64" href="images\/favicon\.png">/, `${page} declares the favicon`);
+    assert.match(html, /<img class="logo-image" src="images\/favv\.jpeg" alt="">/, `${page} displays the logo`);
   }
-  assert.ok(fs.existsSync(path.join(root, "images", "pic.jpeg")), "favicon image exists");
+  assert.ok(fs.existsSync(path.join(root, "images", "favv.jpeg")), "logo image exists");
+  const favicon = fs.readFileSync(path.join(root, "images", "favicon.png"));
+  assert.deepEqual(favicon.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), "favicon is a valid PNG");
 });
 
 test("about page explains the service and links to listings and sign-up", async () => {
@@ -51,6 +54,21 @@ test("home: shows only real approved+available listings, no placeholder cards", 
   assert.equal(p.w.__xss, undefined, "listing title is escaped, script did not run");
   assert.equal(p.errors.length, 0, String(p.errors[0]));
   assert.match(text(p.d.querySelector("h1")), /Find your next digs near campus\./);
+});
+
+test("home gallery has captioned photos and links to available houses", async () => {
+  const root = path.resolve(__dirname, "..");
+  const p = await loadPage("index.html");
+  const figures = [...p.d.querySelectorAll(".gallery figure")];
+  assert.equal(figures.length, 8);
+  for (const figure of figures) {
+    const image = figure.querySelector("img");
+    assert.ok(image.alt, "gallery image has descriptive alt text");
+    assert.ok(text(figure.querySelector("figcaption")), "gallery image has a caption");
+    assert.ok(fs.existsSync(path.join(root, image.getAttribute("src"))), "gallery image file exists");
+  }
+  assert.ok(p.d.querySelector('.gallery-section a[href="listings.html"]'));
+  p.close();
 });
 
 test("home: honest empty state when there are no listings", async () => {
