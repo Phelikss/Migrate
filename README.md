@@ -60,3 +60,4 @@ Any static host works (Netlify, Vercel, GitHub Pages). Add a `Sitemap:` line to 
 - Distances are straight-line (Haversine), not road distance, and are labelled that way.
 - Listings are moderated but landlords are **not** independently verified; the site makes no verification claim.
 - No sitemap yet (needs the production domain); `supabase-js` is loaded from a pinned CDN version.
+- A basic web app manifest is included; a service worker/offline mode is not implemented, so Migrate is not yet a full offline-capable PWA.
