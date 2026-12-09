@@ -48,6 +48,12 @@ PGHOST=<socket dir> PGPORT=<port> PGUSER=<user> tests/db/run.sh
 
 These prove the policies as written, not the behaviour of the real hosted project. GitHub Actions runs both `npm test` and this database test suite on pushes to the working branches and on pull requests to `main`.
 
+## Project documentation
+
+- [Software Requirements Specification](docs/SRS.md)
+- [System design, architecture and ERD](docs/SYSTEM_DESIGN.md)
+- [Functional, security and user-evaluation test plan](docs/TEST_PLAN.md)
+
 ## Deployment
 
 Any static host works (Netlify, Vercel, GitHub Pages). Add a `Sitemap:` line to `robots.txt` with your real domain. In Supabase Auth settings, set the Site URL and redirect URLs to the deployed domain.
