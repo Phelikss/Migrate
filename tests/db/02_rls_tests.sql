@@ -121,8 +121,10 @@ do $$ begin
   perform t_ok('flagged listing is hidden from anon', (select count(*)=0 from properties where id='20000000-0000-0000-0000-000000000001'));
   reset role;
   perform t_as('00000000-0000-0000-0000-0000000000a1');
+  update properties set title='Owner edited after review' where id='20000000-0000-0000-0000-000000000001';
+  perform t_ok('material owner edits re-queue a flagged listing for review', (select moderation_status='pending' and moderation_note is null and moderated_by is null and moderated_at is null from properties where id='20000000-0000-0000-0000-000000000001'));
   update properties set moderation_status='approved', moderation_note=null where id='20000000-0000-0000-0000-000000000001';
-  perform t_ok('owner cannot un-flag own listing', (select moderation_status='flagged' from properties where id='20000000-0000-0000-0000-000000000001'));
+  perform t_ok('owner cannot self-approve an edited listing', (select moderation_status='pending' from properties where id='20000000-0000-0000-0000-000000000001'));
   reset role;
   perform t_as('00000000-0000-0000-0000-0000000000a4');
   update properties set moderation_status='approved' where id='20000000-0000-0000-0000-000000000001';
