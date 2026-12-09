@@ -81,15 +81,19 @@ form.addEventListener("submit", async (e) => {
     area: v.area, location: v.location || null, contact_phone: "+" + MigrateLib.normalizeKenyanPhone(v.contact_phone),
     amenities: v.amenities.split(",").map((a) => a.trim()).filter(Boolean).slice(0, 20),
     latitude: v.latitude === "" ? null : Number(v.latitude), longitude: v.longitude === "" ? null : Number(v.longitude),
+    // Signals a landlord-submitted revision to the database trigger. The trigger
+    // re-queues edited listings for moderation without affecting availability-only changes.
+    updated_at: new Date().toISOString(),
   };
-  const uploaded = []; let propId = editId, created = false;
+  const uploaded = []; let propId = editId, created = false, propertySaved = false, cleanupWarning = false;
   try {
     if (editId) {
       const { error } = await db.from("properties").update(row).eq("id", editId);
       if (error) throw error;
+      propertySaved = true;
     } else {
       const { data, error } = await db.from("properties").insert([{ ...row, host_id: me.user.id, status: "Available" }]).select("id").single();
-      if (error) throw error; propId = data.id; created = true;
+      if (error) throw error; propId = data.id; created = true; propertySaved = true;
     }
     // Upload new photos (path is scoped to the user's own folder, which Storage policies enforce).
     for (const [k, f] of picked.entries()) {
@@ -102,16 +106,32 @@ form.addEventListener("submit", async (e) => {
     if (removed.size) {
       const gone = existing.filter((i) => removed.has(i.id));
       const { error } = await db.from("property_images").delete().in("id", gone.map((i) => i.id)); if (error) throw error;
-      const paths = gone.map((i) => i.storage_path).filter(Boolean); if (paths.length) await db.storage.from(BUCKET).remove(paths);
+      const paths = gone.map((i) => i.storage_path).filter(Boolean);
+      if (paths.length) {
+        const { error: storageError } = await db.storage.from(BUCKET).remove(paths);
+        cleanupWarning = Boolean(storageError);
+      }
     }
   } catch (err) {
     // Roll back a half-created listing so the landlord never ends up with a photo-less ghost.
-    if (created) { try { await db.from("properties").delete().eq("id", propId); } catch {} }
-    if (uploaded.length) { try { await db.storage.from(BUCKET).remove(uploaded.map((u) => u.storage_path)); } catch {} }
-    return fail(`Couldn't ${editId ? "save" : "post"} the listing. ${friendlyError(err)}`);
+    if (created) {
+      try { await db.from("properties").delete().eq("id", propId); } catch {}
+    } else if (uploaded.length) {
+      // For an edit, remove any metadata rows created before a later photo step failed.
+      try { await db.from("property_images").delete().in("storage_path", uploaded.map((u) => u.storage_path)); } catch {}
+    }
+    if (uploaded.length) {
+      try { await db.storage.from(BUCKET).remove(uploaded.map((u) => u.storage_path)); } catch {}
+    }
+    const partial = editId && propertySaved
+      ? " Your text changes were saved and the listing has been sent for administrator review; retry the photo changes."
+      : "";
+    return fail(`Couldn't ${editId ? "finish saving" : "post"} the listing. ${friendlyError(err)}${partial}`);
   }
-  msg.className = "msg ok";
-  msg.textContent = editId ? "Changes saved. Redirecting..." : "Listing submitted. It will appear publicly once an administrator approves it. Redirecting...";
+  msg.className = cleanupWarning ? "msg bad" : "msg ok";
+  msg.textContent = cleanupWarning
+    ? (editId ? "Changes saved, but one or more removed photos could not be cleaned up from storage. " : "Listing submitted, but photo cleanup needs administrator attention. ") + "Redirecting..."
+    : editId ? "Changes saved. Redirecting..." : "Listing submitted. It will appear publicly once an administrator approves it. Redirecting...";
   setTimeout(() => { location.href = "dashboard.html"; }, 1400);
 });
 init();

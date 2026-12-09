@@ -121,13 +121,25 @@ do $$ begin
   perform t_ok('flagged listing is hidden from anon', (select count(*)=0 from properties where id='20000000-0000-0000-0000-000000000001'));
   reset role;
   perform t_as('00000000-0000-0000-0000-0000000000a1');
+  update properties set title='Owner edited after review' where id='20000000-0000-0000-0000-000000000001';
+  perform t_ok('material owner edits re-queue a flagged listing for review', (select moderation_status='pending' and moderation_note is null and moderated_by is null and moderated_at is null from properties where id='20000000-0000-0000-0000-000000000001'));
   update properties set moderation_status='approved', moderation_note=null where id='20000000-0000-0000-0000-000000000001';
-  perform t_ok('owner cannot un-flag own listing', (select moderation_status='flagged' from properties where id='20000000-0000-0000-0000-000000000001'));
+  perform t_ok('owner cannot self-approve an edited listing', (select moderation_status='pending' from properties where id='20000000-0000-0000-0000-000000000001'));
   reset role;
   perform t_as('00000000-0000-0000-0000-0000000000a4');
   update properties set moderation_status='approved' where id='20000000-0000-0000-0000-000000000001';
   update properties set status='Taken' where id='20000000-0000-0000-0000-000000000001';
   perform t_ok('moderation and availability are independent axes (approved + Taken)', (select moderation_status='approved' and status='Taken' from properties where id='20000000-0000-0000-0000-000000000001'));
+  reset role;
+  perform t_as('00000000-0000-0000-0000-0000000000a1');
+  insert into property_images (property_id,image_url,position)
+    values ('20000000-0000-0000-0000-000000000001','https://x/edited-photo.jpg',1);
+  perform t_ok('adding a photo re-queues an approved listing for review without changing availability',
+    (select moderation_status='pending' and status='Taken' from properties where id='20000000-0000-0000-0000-000000000001'));
+  delete from properties where id='20000000-0000-0000-0000-000000000001';
+  perform t_ok('deleting a listing with photos succeeds and cascades metadata cleanup',
+    not exists (select 1 from properties where id='20000000-0000-0000-0000-000000000001')
+    and not exists (select 1 from property_images where property_id='20000000-0000-0000-0000-000000000001'));
   reset role;
 end $$;
 
