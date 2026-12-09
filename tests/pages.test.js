@@ -23,6 +23,20 @@ test("every page uses the supplied image for its logo and PNG favicon", () => {
   assert.deepEqual(favicon.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), "favicon is a valid PNG");
 });
 
+test("web app manifest exists and points to a real local icon", () => {
+  const root = path.resolve(__dirname, "..");
+  const manifestPath = path.join(root, "manifest.json");
+  assert.ok(fs.existsSync(manifestPath), "manifest referenced by index.html exists");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+  assert.equal(manifest.name, "Migrate | Student accommodation near PUEA");
+  assert.equal(manifest.start_url, "./index.html");
+  assert.equal(manifest.display, "standalone");
+  assert.ok(manifest.icons.some((icon) => icon.src === "images/favicon.png"));
+  assert.ok(fs.existsSync(path.join(root, "images/favicon.png")), "manifest icon exists");
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(home, /<link rel="manifest" href="manifest\\.json">/);
+});
+
 test("about page explains the service and links to listings and sign-up", async () => {
   const root = path.resolve(__dirname, "..");
   const p = await loadPage("About.html");
