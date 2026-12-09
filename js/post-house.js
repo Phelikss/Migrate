@@ -85,7 +85,7 @@ form.addEventListener("submit", async (e) => {
     // re-queues edited listings for moderation without affecting availability-only changes.
     updated_at: new Date().toISOString(),
   };
-  const uploaded = []; let propId = editId, created = false;
+  const uploaded = []; let propId = editId, created = false, cleanupWarning = false;
   try {
     if (editId) {
       const { error } = await db.from("properties").update(row).eq("id", editId);
@@ -105,7 +105,11 @@ form.addEventListener("submit", async (e) => {
     if (removed.size) {
       const gone = existing.filter((i) => removed.has(i.id));
       const { error } = await db.from("property_images").delete().in("id", gone.map((i) => i.id)); if (error) throw error;
-      const paths = gone.map((i) => i.storage_path).filter(Boolean); if (paths.length) await db.storage.from(BUCKET).remove(paths);
+      const paths = gone.map((i) => i.storage_path).filter(Boolean);
+      if (paths.length) {
+        const { error: storageError } = await db.storage.from(BUCKET).remove(paths);
+        cleanupWarning = Boolean(storageError);
+      }
     }
   } catch (err) {
     // Roll back a half-created listing so the landlord never ends up with a photo-less ghost.
@@ -113,8 +117,10 @@ form.addEventListener("submit", async (e) => {
     if (uploaded.length) { try { await db.storage.from(BUCKET).remove(uploaded.map((u) => u.storage_path)); } catch {} }
     return fail(`Couldn't ${editId ? "save" : "post"} the listing. ${friendlyError(err)}`);
   }
-  msg.className = "msg ok";
-  msg.textContent = editId ? "Changes saved. Redirecting..." : "Listing submitted. It will appear publicly once an administrator approves it. Redirecting...";
+  msg.className = cleanupWarning ? "msg bad" : "msg ok";
+  msg.textContent = cleanupWarning
+    ? (editId ? "Changes saved, but one or more removed photos could not be cleaned up from storage. " : "Listing submitted, but photo cleanup needs administrator attention. ") + "Redirecting..."
+    : editId ? "Changes saved. Redirecting..." : "Listing submitted. It will appear publicly once an administrator approves it. Redirecting...";
   setTimeout(() => { location.href = "dashboard.html"; }, 1400);
 });
 init();
