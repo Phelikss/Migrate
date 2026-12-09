@@ -56,9 +56,26 @@ modList.addEventListener("click", async (e) => {
   if (action === "remove") {
     if (!(await confirmDialog({ title: "Remove this listing?", body: `"${p.title}" will be permanently deleted for everyone.`, confirmLabel: "Remove permanently", danger: true }))) return;
     b.disabled = true;
+    const { data: images, error: imageQueryError } = await db.from("property_images")
+      .select("storage_path").eq("property_id", id);
+    if (imageQueryError) {
+      b.disabled = false;
+      toast("Couldn't prepare the photos for removal. " + friendlyError(imageQueryError), true);
+      return;
+    }
     const { error } = await db.from("properties").delete().eq("id", id);
     if (error) { b.disabled = false; toast("Couldn't remove it. " + friendlyError(error), true); return; }
-    listings = listings.filter((x) => x.id !== id); renderListings(); toast("Listing removed."); return;
+    const paths = (images || []).map((image) => image.storage_path).filter(Boolean);
+    let photoCleanupFailed = false;
+    if (paths.length) {
+      const { error: storageError } = await db.storage.from("property-images").remove(paths);
+      photoCleanupFailed = Boolean(storageError);
+    }
+    listings = listings.filter((x) => x.id !== id); renderListings();
+    toast(photoCleanupFailed
+      ? "Listing removed, but some photos could not be deleted from storage."
+      : "Listing removed.", photoCleanupFailed);
+    return;
   }
   let note = null;
   if (action !== "approved") {
