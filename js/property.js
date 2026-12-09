@@ -25,6 +25,69 @@ async function loadProperty() {
   const listed = p.created_at ? new Date(p.created_at).toLocaleDateString("en-KE", { year: "numeric", month: "long", day: "numeric" }) : "";
   const unpublished = p.moderation_status !== "approved"
     ? `<div class="notice" role="status"><strong>Not public.</strong> This listing is "${esc(MigrateLib.moderationLabel(p.moderation_status))}" and is only visible to you${isAdmin && !isOwner ? " as an administrator" : ""}.${p.moderation_note ? ` Note: ${esc(p.moderation_note)}` : ""}</div>` : "";
+    // Booking fee: 5% of monthly rent, rounded up to the next whole KSh.
+const bookingFee = p.rent != null && Number(p.rent) > 0
+  ? Math.ceil(Number(p.rent) * 0.05)
+  : null;
+
+const canBook = p.status === "Available"
+  && p.moderation_status === "approved"
+  && !isOwner
+  && !isAdmin;
+
+const bookingPanel = canBook
+  ? me.role === "student"
+    ? `
+      <section class="contact booking-panel" aria-labelledby="booking-h">
+        <h2 class="h3" id="booking-h">Book this house</h2>
+        <p class="meta">
+          Booking fee:
+          <strong>${bookingFee !== null ? formatKES(bookingFee) : "Unavailable"}</strong>
+          <small>(5% of monthly rent)</small>
+        </p>
+
+        <label for="booking-phone">M-Pesa phone number</label>
+        <input
+          id="booking-phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          placeholder="07XXXXXXXX"
+          maxlength="15"
+          required
+        >
+
+        <p class="meta small">
+          Enter the Safaricom number that should receive the STK Push.
+        </p>
+
+        <button
+          type="button"
+          id="btn-mpesa"
+          class="btn"
+          ${bookingFee === null ? "disabled" : ""}
+        >
+          Pay booking fee with M-Pesa
+        </button>
+
+        <p id="mpesa-message" class="meta" role="status" aria-live="polite"></p>
+
+        <p class="meta small">
+          Your booking is confirmed only after M-Pesa payment is successfully verified.
+          This fee is separate from monthly rent.
+        </p>
+      </section>
+    `
+    : `
+      <section class="contact booking-panel">
+        <h2 class="h3">Book this house</h2>
+        <p class="meta">Sign in with a student account to pay the booking fee.</p>
+        <a class="btn" href="login.html?next=${encodeURIComponent("property.html?id=" + p.id)}">
+          Log in to book
+        </a>
+      </section>
+    `
+  : "";
 
   const gallery = imgs.length
     ? `<div class="gallery" aria-roledescription="carousel" aria-label="Photos of ${esc(p.title)}">
@@ -58,9 +121,13 @@ async function loadProperty() {
           <h2 class="h3" id="contact-h">Contact about this house</h2>
           <p class="meta">Regarding: <strong>${esc(p.title)}</strong>${p.contact_name ? ` &middot; Listed by ${esc(p.contact_name)}` : ""}</p>
           ${phone && tel ? `<div class="actions"><a class="btn" href="${esc(tel)}">Call ${esc(phone)}</a><a class="btn btn-wa" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
-            <p class="meta small">Always view a house in person before paying any money. Migrate does not handle rent payments.</p>`
+            <p class="meta small">
+           Migrate collects the booking fee only. The monthly rent is separate.
+           Always view a house in person before making rental arrangements.
+</p>`
             : `<p class="meta">The landlord hasn't added a valid phone number to this listing.</p>`}
         </section>
+        ${bookingPanel}
         <div class="actions"><button id="btn-fav" class="btn btn-outline" aria-pressed="false">Save to favourites</button>${isOwner || isAdmin ? `<a class="btn btn-outline" href="post-house.html?edit=${encodeURIComponent(p.id)}">Edit listing</a>` : ""}</div>
       </div>
     </div>
@@ -71,6 +138,7 @@ async function loadProperty() {
   setupGallery(imgs, p.title);
   renderMap(p);
   setupFavorite(p.id, me);
+  setupBookingPayment(p, me);
 }
 
 function setupGallery(imgs, title) {
@@ -112,6 +180,70 @@ async function setupFavorite(id, me) {
     if (r.needLogin) { location.href = `login.html?next=${encodeURIComponent("property.html?id=" + id)}`; return; }
     if (!r.ok) { toast(r.message, true); return; }
     saved = r.saved; paint(saved);
+  });
+}
+async function setupBookingPayment(property, me) {
+  const button = document.getElementById("btn-mpesa");
+  const phoneInput = document.getElementById("booking-phone");
+  const message = document.getElementById("mpesa-message");
+
+  if (!button || !phoneInput || !message) return;
+
+  button.addEventListener("click", async () => {
+    const phone = phoneInput.value.trim();
+
+    if (!phone) {
+      message.textContent = "Please enter your M-Pesa phone number.";
+      phoneInput.focus();
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Sending payment request. Please wait...";
+
+    try {
+      const { data, error } = await db.functions.invoke("mpesa-stk-push", {
+        body: {
+          property_id: property.id,
+          phone: phone
+        }
+      });
+
+      if (error) {
+        let errorMessage = error.message || "Unable to start the payment.";
+
+        // Supabase may include the Edge Function's response in error.context.
+        if (error.context && typeof error.context.json === "function") {
+          try {
+            const details = await error.context.json();
+            if (details.error) errorMessage = details.error;
+          } catch (_) {
+            // Keep the original error message.
+          }
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      if (!data || !data.success) {
+        throw new Error(data?.error || "The payment request could not be started.");
+      }
+
+      message.textContent =
+        `STK Push sent for ${formatKES(data.amount)}. ` +
+        "Check your phone and enter your M-Pesa PIN. " +
+        "Your booking will be confirmed after payment verification.";
+
+      phoneInput.disabled = true;
+
+      // Prevent accidental duplicate requests while this payment is pending.
+      button.textContent = "Payment request sent";
+    } catch (error) {
+      message.textContent =
+        error.message || "Something went wrong. Please try again.";
+
+      button.disabled = false;
+    }
   });
 }
 loadProperty();

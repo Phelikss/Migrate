@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/profile.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,10 +39,11 @@
         <div class="form-group"><label for="p-location">Landmark or street <span class="opt">(optional)</span></label><input id="p-location"><span class="field-err" id="p-location-err" role="alert"></span></div>
       </div>
       <div class="form-group"><label for="p-amenities">Amenities <span class="opt">(comma separated)</span></label><input id="p-amenities" placeholder="WiFi, Water, Security, Parking"></div>
-      <div class="form-group"><label for="p-description">Description</label><textarea id="p-description" rows="5" required></textarea><span class="hint"><span id="desc-count">0 / 1000</span> characters</span><span class="field-err" id="p-description-err" role="alert"></span></div>
+      <div class="form-group"><label for="p-description">Description</label><textarea id="p-description" rows="5" maxlength="1000" required></textarea><span class="hint"><span id="desc-count">0 / 1000</span> characters</span><span class="field-err" id="p-description-err" role="alert"></span></div>
       <fieldset class="form-group"><legend>Map pin <span class="opt">(optional but helps students)</span></legend>
         <div class="row2"><div><label for="p-latitude">Latitude</label><input id="p-latitude" type="number" step="any" inputmode="decimal" placeholder="-1.2196"></div><div><label for="p-longitude">Longitude</label><input id="p-longitude" type="number" step="any" inputmode="decimal" placeholder="36.6676"></div></div>
         <span class="field-err" id="p-latitude-err" role="alert"></span>
+        <span class="field-err" id="p-longitude-err" role="alert"></span>
         <button type="button" class="btn btn-outline btn-sm" id="p-geo">Use my current location</button>
       </fieldset>
       <div class="form-group"><label for="p-photos">Photos</label><input type="file" id="p-photos" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="p-photos-hint"><span class="hint" id="p-photos-hint">JPG, PNG or WebP, up to 5 MB each, maximum 8 photos. The first photo is the cover.</span><span class="field-err" id="p-photos-err" role="alert"></span>

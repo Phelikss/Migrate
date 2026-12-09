@@ -288,7 +288,7 @@ test("signup: client validation blocks bad input and never sends it", async () =
 test("signup: valid data goes to Supabase Auth with a normalised phone; role cannot be admin", async () => {
   const p = await loadPage("signup.html");
   const set = (id, v) => { p.d.getElementById(id).value = v; };
-  set("s-name", "  Jane Doe "); set("s-email", " jane@example.com "); set("s-phone", "0712 345 678"); set("s-role", "landlord"); set("s-password", "12345678"); set("s-confirm", "12345678");
+  set("s-name", "  Jane Doe "); set("s-email", " jane@example.com "); set("s-phone", "0712 345 678"); p.d.getElementById("s-role-landlord").checked = true; set("s-password", "12345678"); set("s-confirm", "12345678");
   p.d.getElementById("signup-form").dispatchEvent(new p.w.Event("submit", { cancelable: true, bubbles: true }));
   await p.settle(() => p.ctl.signUps.length === 1);
   const a = p.ctl.signUps[0];
@@ -297,7 +297,7 @@ test("signup: valid data goes to Supabase Auth with a normalised phone; role can
   await p.settle(() => /Check your email/.test(text(p.d.getElementById("auth-msg"))));
 
   const q = await loadPage("signup.html");
-  q.d.getElementById("s-role").value = "admin"; // not an option, so the value collapses to ""
+  q.d.getElementById("s-role").value = "admin";
   ["s-name:Jane Doe", "s-email:j@e.com", "s-phone:0712345678", "s-password:12345678", "s-confirm:12345678"].forEach((kv) => { const [k, v] = kv.split(":"); q.d.getElementById(k).value = v; });
   q.d.getElementById("signup-form").dispatchEvent(new q.w.Event("submit", { cancelable: true, bubbles: true })); await sleep(50);
   assert.equal(q.ctl.signUps.length, 0); assert.ok(text(q.d.getElementById("s-role-err")));
@@ -353,6 +353,9 @@ test("no page threw an uncaught error while loading", async () => {
 test("nav is role-aware (convenience only; the database enforces access)", async () => {
   const nav = async (user) => { const p = await loadPage("index.html", { user }); await p.settle(() => !user || p.d.getElementById("logout")); return text(p.d.getElementById("nav")); };
   assert.match(await nav(null), /Log in/); assert.match(await nav(null), /About/); assert.doesNotMatch(await nav(null), /Admin|My listings|Post a house/);
+  const home = await loadPage("index.html");
+  assert.ok(home.d.querySelector('#nav a.nav-primary[href="listings.html"]'));
+  home.close();
   const s = await nav(U.student); assert.match(s, /Favourites/); assert.doesNotMatch(s, /Admin|Post a house|My listings/);
   const l = await nav(U.landlord); assert.match(l, /My listings/); assert.match(l, /Post a house/); assert.doesNotMatch(l, /Admin|Favourites/);
   assert.match(await nav(U.admin), /Admin/);
@@ -364,11 +367,24 @@ test("nav is role-aware (convenience only; the database enforces access)", async
 test("nav menu opens and Escape closes it", async () => {
   const p = await loadPage("index.html");
   const nav = p.d.getElementById("nav"), toggle = p.d.getElementById("nav-toggle");
+  assert.equal(toggle.getAttribute("aria-label"), "Open navigation menu");
   toggle.click();
   assert.ok(nav.classList.contains("open"));
   assert.equal(toggle.getAttribute("aria-expanded"), "true");
-  nav.dispatchEvent(new p.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(toggle.getAttribute("aria-label"), "Close navigation menu");
+  p.d.body.dispatchEvent(new p.w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   assert.ok(!nav.classList.contains("open"));
   assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(toggle.getAttribute("aria-label"), "Open navigation menu");
+
+  toggle.click();
+  p.d.body.dispatchEvent(new p.w.MouseEvent("click", { bubbles: true }));
+  assert.ok(!nav.classList.contains("open"), "outside click closes the menu");
+
+  toggle.click();
+  const link = nav.querySelector('.nav-links a[href="listings.html"]');
+  link.addEventListener("click", (e) => e.preventDefault());
+  link.dispatchEvent(new p.w.MouseEvent("click", { bubbles: true, cancelable: true }));
+  assert.ok(!nav.classList.contains("open"), "selecting a link closes the menu");
   p.close();
 });

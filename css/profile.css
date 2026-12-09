@@ -1,0 +1,30 @@
+.profile { position: relative; }
+.profile-btn {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .3rem .85rem .3rem .3rem; border-radius: 999px;
+  border: 1px solid rgba(31, 77, 51, .25); background: #fff; color: #1f4d33;
+  font: inherit; cursor: pointer;
+}
+.profile-btn:hover { border-color: #1f4d33; }
+.profile-btn:focus-visible { outline: 2px solid #e0a526; outline-offset: 2px; }
+.profile-avatar {
+  width: 2rem; height: 2rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 600; color: #fff; background: #1f4d33;
+}
+.profile-role { font-size: .85rem; font-weight: 600; }
+.profile-btn[data-role="landlord"] .profile-avatar { background: #e0a526; color: #3a2a00; }
+.profile-btn[data-role="admin"] .profile-avatar { background: #14301f; }
+.profile-menu {
+  position: absolute; right: 0; top: calc(100% + .5rem); min-width: 13rem;
+  background: #fff; border: 1px solid rgba(31, 77, 51, .2); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(20, 48, 31, .15); padding: .4rem; z-index: 50;
+}
+.profile-menu[hidden] { display: none; }
+.profile-menu .who { padding: .6rem .7rem .5rem; border-bottom: 1px solid rgba(31, 77, 51, .12); margin-bottom: .3rem; }
+.profile-menu .who strong { display: block; color: #14301f; }
+.profile-menu .who span { font-size: .82rem; color: #5b6b60; }
+.profile-menu a, .profile-menu button {
+  display: block; width: 100%; text-align: left; padding: .55rem .7rem; border: 0;
+  background: none; border-radius: 8px; font: inherit; color: #14301f; text-decoration: none; cursor: pointer;
+}
+.profile-menu a:hover, .profile-menu button:hover { background: #eef3ee; }

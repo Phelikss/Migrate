@@ -30,16 +30,28 @@ function renderPreviews() {
 previews.addEventListener("click", (e) => {
   const a = e.target.closest("[data-rm-existing]"), b = e.target.closest("[data-rm-new]");
   if (a) removed.add(a.dataset.rmExisting);
-  if (b) { const [f] = picked.splice(+b.dataset.rmNew, 1); URL.revokeObjectURL(f.url); }
+  if (b) {
+    const [f] = picked.splice(+b.dataset.rmNew, 1);
+    if (typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(f.url);
+  }
   renderPreviews();
 });
 
 photosEl.addEventListener("change", async () => {
   const errs = [];
+  const keptCount = existing.filter((i) => !removed.has(i.id)).length;
   for (const file of photosEl.files) {
+    if (keptCount + picked.length >= MigrateLib.LIMITS.maxImages) {
+      errs.push(`${file.name}: a listing can have at most ${MigrateLib.LIMITS.maxImages} photos.`);
+      continue;
+    }
     const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
     const type = MigrateLib.sniffImageType(head), problem = MigrateLib.validateImageMeta(file.size, type); // checks real bytes, not the extension
-    if (problem) errs.push(`${file.name}: ${problem}`); else picked.push({ file, type, url: URL.createObjectURL(file) });
+    if (problem) errs.push(`${file.name}: ${problem}`);
+    else {
+      const url = typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "";
+      picked.push({ file, type, url });
+    }
   }
   photosEl.value = "";
   $p("p-photos-err").textContent = errs.join(" ");
@@ -96,7 +108,8 @@ form.addEventListener("submit", async (e) => {
       const path = `${me.user.id}/${propId}/${crypto.randomUUID()}.${f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg"}`;
       const { error } = await db.storage.from(BUCKET).upload(path, f.file, { contentType: f.type, upsert: false });
       if (error) throw error;
-      uploaded.push({ property_id: propId, image_url: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, storage_path: path, position: existing.length + k });
+      const keptCount = existing.filter((i) => !removed.has(i.id)).length;
+      uploaded.push({ property_id: propId, image_url: db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, storage_path: path, position: keptCount + k });
     }
     if (uploaded.length) { const { error } = await db.from("property_images").insert(uploaded); if (error) throw error; }
     if (removed.size) {

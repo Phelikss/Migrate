@@ -65,7 +65,7 @@
     else if (hasLat) {
       const la = Number(v.latitude), lo = Number(v.longitude);
       if (!Number.isFinite(la) || la < -90 || la > 90) e.latitude = "Latitude must be between -90 and 90.";
-      else if (!Number.isFinite(lo) || lo < -180 || lo > 180) e.latitude = "Longitude must be between -180 and 180.";
+      else if (!Number.isFinite(lo) || lo < -180 || lo > 180) e.longitude = "Longitude must be between -180 and 180.";
     }
     if (imageCount < 1) e.photos = "Add at least one photo.";
     else if (imageCount > LIMITS.maxImages) e.photos = `Add at most ${LIMITS.maxImages} photos.`;

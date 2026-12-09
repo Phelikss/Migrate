@@ -1,0 +1,148 @@
+/* Dashboard and admin */
+.stats
+{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:var(--s3);
+  margin-bottom:var(--s5);
+}
+
+.stat
+{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:var(--s4);
+}
+
+.stat-n
+{
+  font:800 2rem var(--font-head);
+  color:var(--forest);
+}
+
+.stat-l
+{
+  color:var(--muted);
+  font-size:.9rem;
+}
+
+.rows
+{
+  display:grid;
+  gap:var(--s3);
+  padding-bottom:var(--s7);
+}
+
+.row-card
+{
+  display:grid;
+  grid-template-columns:120px 1fr auto;
+  gap:var(--s4);
+  align-items:start;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:var(--s3);
+}
+
+.row-card img,.row-ph
+{
+  width:120px;
+  height:90px;
+  object-fit:cover;
+  border-radius:10px;
+  background:var(--sage);
+}
+
+.row-ph
+{
+  display:grid;
+  place-items:center;
+  color:var(--muted);
+  font-size:.8rem;
+}
+
+.row-main h3
+{
+  margin:0 0 .2rem;
+  font-size:1.05rem;
+}
+
+.row-actions
+{
+  display:flex;
+  flex-direction:column;
+  gap:.4rem;
+}
+
+.clamp
+{
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  margin:.3rem 0;
+}
+
+.tablist
+{
+  display:flex;
+  gap:.25rem;
+  border-bottom:2px solid var(--line);
+  margin-bottom:var(--s4);
+}
+
+.tab
+{
+  background:none;
+  border:0;
+  border-bottom:3px solid transparent;
+  padding:.7rem 1.1rem;
+  font:600 1rem var(--font-body);
+  color:var(--muted);
+  cursor:pointer;
+  min-height:44px;
+}
+
+.tab[aria-selected="true"]
+{
+  color:var(--forest-d);
+  border-bottom-color:var(--forest);
+}
+
+.table-wrap
+{
+  overflow-x:auto;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+}
+
+table
+{
+  border-collapse:collapse;
+  width:100%;
+  min-width:480px;
+}
+
+th,td
+{
+  padding:.7rem .9rem;
+  text-align:left;
+  border-bottom:1px solid var(--line);
+}
+
+th
+{
+  font-size:.85rem;
+  color:var(--muted);
+}
+
+td select
+{
+  min-height:40px;
+  width:auto;
+}
+

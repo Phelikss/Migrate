@@ -1,0 +1,51 @@
+.filters label,.form-group label,.form-group legend
+{
+  display:flex;
+  flex-direction:column;
+  font-size:.88rem;
+  color:var(--muted);
+  gap:.3rem;
+  font-weight:500;
+}
+
+  flex-wrap:wrap;
+  grid-column:1/-1;
+  justify-content:flex-end;
+}
+
+input,select,textarea
+{
+  font:1rem var(--font-body);
+  padding:.6rem .75rem;
+  min-height:44px;
+  border:1.5px solid var(--control-border);
+  border-radius:var(--radius-sm);
+  background:var(--white);
+  color:var(--ink);
+  width:100%;
+  min-width:0;
+}
+
+textarea
+{
+  resize:vertical;
+}
+
+input:focus,select:focus,textarea:focus
+{
+  border-color:var(--forest);
+  outline:3px solid rgba(36,115,77,.35);
+  outline-offset:1px;
+}
+
+.search-bar input:focus,.search-bar select:focus
+{
+  outline-offset:2px;
+}
+
+[aria-invalid="true"]
+{
+  border-color:var(--error);
+  background:#fdf3f2;
+}
+

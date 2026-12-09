@@ -1,0 +1,164 @@
+/* Property details */
+.crumbs
+{
+  margin-bottom:var(--s4);
+}
+
+.detail
+{
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  gap:var(--s6);
+  margin-bottom:var(--s6);
+}
+
+.gallery-main
+{
+  position:relative;
+}
+
+.detail-img
+{
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+  border-radius:var(--radius);
+  background:var(--sage);
+}
+
+.g-nav
+{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:0;
+  background:rgba(16,56,40,.85);
+  color:#fff;
+  font-size:1.8rem;
+  line-height:1;
+  cursor:pointer;
+}
+
+.g-prev
+{
+  left:.6rem;
+}
+
+.g-next
+{
+  right:.6rem;
+}
+
+.g-count
+{
+  position:absolute;
+  right:.6rem;
+  bottom:.6rem;
+  background:rgba(16,56,40,.85);
+  color:#fff;
+  border-radius:999px;
+  padding:.1rem .7rem;
+  font-size:.85rem;
+}
+
+.thumbs
+{
+  display:flex;
+  gap:.5rem;
+  margin-top:.6rem;
+  overflow-x:auto;
+  padding-bottom:.3rem;
+}
+
+.thumb
+{
+  flex:none;
+  border:2px solid transparent;
+  border-radius:10px;
+  padding:0;
+  background:none;
+  cursor:pointer;
+  min-width:44px;
+  min-height:44px;
+}
+
+.thumb img
+{
+  width:84px;
+  height:64px;
+  object-fit:cover;
+  border-radius:8px;
+}
+
+.thumb.active
+{
+  border-color:var(--forest);
+}
+
+.badges
+{
+  display:flex;
+  gap:.4rem;
+  flex-wrap:wrap;
+  margin-bottom:.5rem;
+}
+
+.facts
+{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.75rem 1rem;
+  margin:0 0 var(--s4);
+}
+
+.facts div
+{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  padding:.6rem .8rem;
+}
+
+.facts dt
+{
+  font-size:.8rem;
+  color:var(--muted);
+}
+
+.facts dd
+{
+  margin:0;
+  font-weight:600;
+}
+
+.facts dd small
+{
+  font-weight:400;
+  color:var(--muted);
+}
+
+.contact
+{
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:var(--s4);
+  margin:var(--s5) 0;
+}
+
+.contact .h3
+{
+  margin-top:0;
+}
+
+.actions
+{
+  display:flex;
+  gap:.75rem;
+  margin-top:var(--s4);
+  flex-wrap:wrap;
+}
+

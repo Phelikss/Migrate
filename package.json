@@ -9,6 +9,7 @@
   },
   "license": "UNLICENSED",
   "devDependencies": {
-    "jsdom": "^30.1.3"
+    "jsdom": "^30.1.3",
+    "supabase": "^3.5.0"
   }
 }

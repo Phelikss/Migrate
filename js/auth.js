@@ -36,7 +36,7 @@ if (signupForm) {
   signupForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = $a("auth-msg"); msg.className = "msg";
-    const v = { name: $a("s-name").value, email: $a("s-email").value, phone: $a("s-phone").value, role: $a("s-role").value, password: $a("s-password").value, confirm: $a("s-confirm").value };
+    const v = { name: $a("s-name").value, email: $a("s-email").value, phone: $a("s-phone").value, role: signupForm.querySelector('input[name="role"]:checked')?.value || "", password: $a("s-password").value, confirm: $a("s-confirm").value };
     if (!showFieldErrors("s-", MigrateLib.validateSignup(v))) return;
     setBusy(btn, true, "Creating account...");
     try {

@@ -1,0 +1,77 @@
+/* Dialogs and toasts */
+.dlg
+{
+  border:0;
+  border-radius:var(--radius);
+  padding:var(--s5);
+  max-width:min(92vw,440px);
+  box-shadow:0 24px 60px rgba(0,0,0,.35);
+}
+
+.dlg::backdrop
+{
+  background:rgba(16,56,40,.55);
+}
+
+.dlg h2
+{
+  margin-top:0;
+}
+
+.dlg .actions
+{
+  justify-content:flex-end;
+}
+
+.toast
+{
+  position:fixed;
+  left:50%;
+  bottom:1.25rem;
+  transform:translate(-50%,150%);
+  background:var(--forest-d);
+  color:#fff;
+  padding:.8rem 1.2rem;
+  border-radius:12px;
+  z-index:4000;
+  max-width:92vw;
+  transition:transform .25s;
+}
+
+.toast.show
+{
+  transform:translate(-50%,0);
+}
+
+.toast.bad
+{
+  background:var(--error);
+}
+
+/* Footer */
+.site-footer
+{
+  background:var(--forest-d);
+  color:#E8F1E9;
+  padding:var(--s6) 0;
+  font-size:.95rem;
+}
+
+.site-footer a
+{
+  color:#fff;
+}
+
+.foot
+{
+  display:flex;
+  justify-content:space-between;
+  gap:var(--s5);
+  flex-wrap:wrap;
+}
+
+.foot a
+{
+  display:inline-block;
+  padding:.45rem .3rem;
+}
