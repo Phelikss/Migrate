@@ -68,7 +68,7 @@ revoke execute on function public.properties_before_write() from public, anon, a
 -- The transaction-local flag lets the properties trigger distinguish this trusted
 -- internal update from an attempt by the owner to change moderation fields directly.
 create or replace function public.requeue_listing_after_image_change() returns trigger
-language plpgsql security definer set search_path = public as $
+language plpgsql security definer set search_path = public as $$
 declare
   affected_id uuid;
 begin
@@ -91,7 +91,7 @@ begin
 
   perform set_config('migrate.image_change', 'off', true);
   if tg_op = 'DELETE' then return old; else return new; end if;
-end $;
+end $$;
 
 drop trigger if exists property_images_requeue_review on public.property_images;
 create trigger property_images_requeue_review
