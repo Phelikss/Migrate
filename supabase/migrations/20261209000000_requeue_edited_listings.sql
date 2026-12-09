@@ -76,6 +76,14 @@ begin
     if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
+  -- A property deletion cascades to its images. Do not try to re-queue a
+  -- parent row that is itself being deleted by the same statement.
+  if tg_op = 'DELETE' and not exists (
+    select 1 from public.properties where id = old.property_id
+  ) then
+    return old;
+  end if;
+
   perform set_config('migrate.image_change', 'on', true);
 
   if tg_op = 'INSERT' then
