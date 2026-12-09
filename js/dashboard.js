@@ -56,12 +56,25 @@ listEl.addEventListener("click", async (e) => {
   } else if (b.dataset.act === "delete") {
     if (!(await confirmDialog({ title: "Delete this listing?", body: `"${p.title}" and its photos will be permanently deleted. This cannot be undone.`, confirmLabel: "Delete permanently", danger: true }))) return;
     b.disabled = true;
-    const { data: imgs } = await db.from("property_images").select("storage_path").eq("property_id", id);
+    const { data: imgs, error: imageQueryError } = await db.from("property_images")
+      .select("storage_path").eq("property_id", id);
+    if (imageQueryError) {
+      b.disabled = false;
+      toast("Couldn't prepare the photos for deletion. " + friendlyError(imageQueryError), true);
+      return;
+    }
     const { error } = await db.from("properties").delete().eq("id", id).eq("host_id", me.user.id);
     if (error) { b.disabled = false; toast("Couldn't delete the listing. " + friendlyError(error), true); return; }
     const paths = (imgs || []).map((i) => i.storage_path).filter(Boolean);
-    if (paths.length) db.storage.from("property-images").remove(paths).catch(() => {});
-    rows = rows.filter((r) => r.id !== id); render(); toast("Listing deleted.");
+    let photoCleanupFailed = false;
+    if (paths.length) {
+      const { error: storageError } = await db.storage.from("property-images").remove(paths);
+      photoCleanupFailed = Boolean(storageError);
+    }
+    rows = rows.filter((r) => r.id !== id); render();
+    toast(photoCleanupFailed
+      ? "Listing deleted, but some photos could not be removed from storage. Contact an administrator."
+      : "Listing deleted.", photoCleanupFailed);
   }
 });
 load();
