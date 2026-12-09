@@ -46,7 +46,7 @@ Rollback: new columns can be dropped and the previous policies re-created from y
 PGHOST=<socket dir> PGPORT=<port> PGUSER=<user> tests/db/run.sh
 ```
 
-These prove the policies as written, not the behaviour of the real hosted project.
+These prove the policies as written, not the behaviour of the real hosted project. GitHub Actions runs both `npm test` and this database test suite on pushes to the working branches and on pull requests to `main`.
 
 ## Deployment
 
