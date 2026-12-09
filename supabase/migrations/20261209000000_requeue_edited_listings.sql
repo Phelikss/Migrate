@@ -107,11 +107,11 @@ for each row execute function public.requeue_listing_after_image_change();
 revoke execute on function public.requeue_listing_after_image_change() from public, anon, authenticated;
 
 create or replace function public.mark_property_deleting() returns trigger
-language plpgsql security definer set search_path = public as $
+language plpgsql security definer set search_path = public as $$
 begin
   perform set_config('migrate.property_deleting', old.id::text, true);
   return old;
-end $;
+end $$;
 
 drop trigger if exists properties_mark_deleting on public.properties;
 create trigger properties_mark_deleting
