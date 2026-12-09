@@ -28,7 +28,7 @@ Never put the Supabase **service-role** key in this repository or in any browser
 
 ## Database
 
-`supabase/migrations/20261027000000_migrate_overhaul.sql` adds moderation status, constraints, indexes, the favourites uniqueness constraint, role-protection triggers, Row Level Security policies and the `property-images` storage bucket policies. It is idempotent and backward compatible (existing listings are backfilled as `approved`). It was applied to the live project on 2026-10-29 (the project had 1 profile and 0 listings at the time), together with a small hardening step that revokes API access to trigger functions. For any other environment, back up first (Dashboard → Database → Backups), then run it in the SQL editor.
+`supabase/migrations/20261027000000_migrate_overhaul.sql` establishes moderation, constraints, indexes, role-protection triggers, Row Level Security and storage policies. Existing listings are backfilled as `approved`. The follow-up migration `20261209000000_requeue_edited_listings.sql` returns a listing to `pending` when its owner materially changes the advertised details; changing only availability does not require another review. Apply both migrations in timestamp order. Back up first (Dashboard → Database → Backups), then apply them using Supabase CLI or the SQL editor.
 
 Create the first administrator manually (never from the app):
 
@@ -40,7 +40,7 @@ Rollback: new columns can be dropped and the previous policies re-created from y
 
 ## Database tests
 
-`tests/db/run.sh` applies the migration twice to a throwaway local Postgres (with a Supabase stub) and runs 53 RLS/constraint/storage checks:
+`tests/db/run.sh` applies both migrations twice to a throwaway local Postgres (with a Supabase stub) and runs RLS, constraint, storage and moderation-regression checks:
 
 ```bash
 PGHOST=<socket dir> PGPORT=<port> PGUSER=<user> tests/db/run.sh
@@ -54,7 +54,7 @@ Any static host works (Netlify, Vercel, GitHub Pages). Add a `Sitemap:` line to 
 
 ## Known limitations
 
-- The live database security rules were tested directly in SQL (13 role-impersonation checks, rolled back). Registration, login, photo upload and the browser journeys have not been tested end to end against the live API.
+- The repository includes automated SQL tests against a throwaway local Postgres/Supabase stub and page-level tests using jsdom with an in-memory fake Supabase client. These are not substitutes for end-to-end testing against the hosted Supabase project. Registration, login, photo upload and browser journeys still require live end-to-end verification.
 - Turn on leaked-password protection in the Supabase dashboard (Auth → Passwords).
 - Google Maps has not been tested with a real key; the OpenStreetMap fallback is used until one is configured.
 - Distances are straight-line (Haversine), not road distance, and are labelled that way.
