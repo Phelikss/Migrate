@@ -73,7 +73,7 @@ declare
   affected_id uuid;
 begin
   if not public.is_api_user() or public.is_admin() then
-    return coalesce(new, old);
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
   perform set_config('migrate.image_change', 'on', true);
