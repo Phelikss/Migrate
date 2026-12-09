@@ -34,7 +34,7 @@ test("web app manifest exists and points to a real local icon", () => {
   assert.ok(manifest.icons.some((icon) => icon.src === "images/favicon.png"));
   assert.ok(fs.existsSync(path.join(root, "images/favicon.png")), "manifest icon exists");
   const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(home, /<link rel="manifest" href="manifest\\.json">/);
+  assert.ok(home.includes('<link rel="manifest" href="manifest.json">'));
 });
 
 test("about page explains the service and links to listings and sign-up", async () => {
