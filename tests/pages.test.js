@@ -67,7 +67,7 @@ test("home: shows only real approved+available listings, no placeholder cards", 
   assert.ok(!/Photo \d/.test(p.d.body.textContent), "no fabricated placeholder photo slots");
   assert.equal(p.w.__xss, undefined, "listing title is escaped, script did not run");
   assert.equal(p.errors.length, 0, String(p.errors[0]));
-  assert.match(text(p.d.querySelector("h1")), /Find your next digs near campus\./);
+  assert.match(text(p.d.querySelector("h1")), /Find a place that feels like home, near campus\./);
 });
 
 test("home gallery has captioned photos and links to available houses", async () => {
