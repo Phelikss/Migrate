@@ -1,14 +1,20 @@
 /* Migrate shared pure logic: validation, distance, filtering, sorting.
    Works in the browser (window.MigrateLib) and in Node (module.exports) so it can be unit tested. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.MigrateLib = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  const api = factory(root);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.MigrateLib = api;
+})(typeof self !== "undefined" ? self : globalThis, function (root) {
   const PROPERTY_TYPES = {
     bedsitter: "Bedsitter", single_room: "Single room", one_bedroom: "1 bedroom",
     two_bedroom: "2 bedroom", shared: "Shared", hostel: "Hostel", other: "Other",
   };
-  const CAMPUS = { lat: -1.2196, lng: 36.6676 }; // Presbyterian University of East Africa, Thogoto (approximate)
+  // One source of truth: js/config.js supplies the browser value; Node tests use this fallback.
+  const CAMPUS = Object.freeze({
+    lat: Number(root?.MIGRATE_CONFIG?.CAMPUS?.lat ?? -1.2196),
+    lng: Number(root?.MIGRATE_CONFIG?.CAMPUS?.lng ?? 36.6676),
+    name: root?.MIGRATE_CONFIG?.CAMPUS?.name || "Presbyterian University of East Africa",
+  });
   const LIMITS = { descMax: 1000, maxImageBytes: 5 * 1024 * 1024, maxImages: 8 };
   const PAGE_SIZE = 12;
 
