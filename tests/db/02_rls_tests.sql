@@ -131,7 +131,13 @@ do $$ begin
   update properties set status='Taken' where id='20000000-0000-0000-0000-000000000001';
   perform t_ok('moderation and availability are independent axes (approved + Taken)', (select moderation_status='approved' and status='Taken' from properties where id='20000000-0000-0000-0000-000000000001'));
   reset role;
-end $$;
+  perform t_as('00000000-0000-0000-0000-0000000000a1');
+  insert into property_images (property_id,image_url,position)
+    values ('20000000-0000-0000-0000-000000000001','https://x/edited-photo.jpg',1);
+  perform t_ok('adding a photo re-queues an approved listing for review without changing availability',
+    (select moderation_status='pending' and status='Taken' from properties where id='20000000-0000-0000-0000-000000000001'));
+  reset role;
+end $;
 
 -- constraints
 do $$ begin
