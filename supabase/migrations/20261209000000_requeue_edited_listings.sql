@@ -25,6 +25,7 @@ begin
 
     if restricted then
       listing_changed :=
+        coalesce(current_setting('migrate.image_change', true), 'off') = 'on' or
         new.title is distinct from old.title or
         new.description is distinct from old.description or
         new.rent is distinct from old.rent or
@@ -62,5 +63,41 @@ begin
 end $$;
 
 revoke execute on function public.properties_before_write() from public, anon, authenticated;
+
+-- Photo changes are part of the advertised listing and must also trigger review.
+-- The transaction-local flag lets the properties trigger distinguish this trusted
+-- internal update from an attempt by the owner to change moderation fields directly.
+create or replace function public.requeue_listing_after_image_change() returns trigger
+language plpgsql security definer set search_path = public as $
+declare
+  affected_id uuid;
+begin
+  if not public.is_api_user() or public.is_admin() then
+    return coalesce(new, old);
+  end if;
+
+  perform set_config('migrate.image_change', 'on', true);
+
+  if tg_op = 'INSERT' then
+    affected_id := new.property_id;
+    update public.properties set updated_at = now() where id = affected_id;
+  elsif tg_op = 'DELETE' then
+    affected_id := old.property_id;
+    update public.properties set updated_at = now() where id = affected_id;
+  else
+    update public.properties set updated_at = now()
+      where id in (old.property_id, new.property_id);
+  end if;
+
+  perform set_config('migrate.image_change', 'off', true);
+  return coalesce(new, old);
+end $;
+
+drop trigger if exists property_images_requeue_review on public.property_images;
+create trigger property_images_requeue_review
+after insert or update or delete on public.property_images
+for each row execute function public.requeue_listing_after_image_change();
+
+revoke execute on function public.requeue_listing_after_image_change() from public, anon, authenticated;
 
 commit;
