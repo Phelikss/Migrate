@@ -141,7 +141,7 @@ do $$ begin
     not exists (select 1 from properties where id='20000000-0000-0000-0000-000000000001')
     and not exists (select 1 from property_images where property_id='20000000-0000-0000-0000-000000000001'));
   reset role;
-end $;
+end $$;
 
 -- constraints
 do $$ begin
