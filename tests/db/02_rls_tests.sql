@@ -136,6 +136,10 @@ do $$ begin
     values ('20000000-0000-0000-0000-000000000001','https://x/edited-photo.jpg',1);
   perform t_ok('adding a photo re-queues an approved listing for review without changing availability',
     (select moderation_status='pending' and status='Taken' from properties where id='20000000-0000-0000-0000-000000000001'));
+  delete from properties where id='20000000-0000-0000-0000-000000000001';
+  perform t_ok('deleting a listing with photos succeeds and cascades metadata cleanup',
+    not exists (select 1 from properties where id='20000000-0000-0000-0000-000000000001')
+    and not exists (select 1 from property_images where property_id='20000000-0000-0000-0000-000000000001'));
   reset role;
 end $;
 
