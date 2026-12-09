@@ -76,11 +76,9 @@ begin
     if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
-  -- A property deletion cascades to its images. Do not try to re-queue a
-  -- parent row that is itself being deleted by the same statement.
-  if tg_op = 'DELETE' and not exists (
-    select 1 from public.properties where id = old.property_id
-  ) then
+  -- The parent BEFORE DELETE trigger marks its id so cascading image deletes
+  -- do not attempt to update a property that is itself being removed.
+  if tg_op = 'DELETE' and current_setting('migrate.property_deleting', true) = old.property_id::text then
     return old;
   end if;
 
@@ -107,5 +105,19 @@ after insert or update or delete on public.property_images
 for each row execute function public.requeue_listing_after_image_change();
 
 revoke execute on function public.requeue_listing_after_image_change() from public, anon, authenticated;
+
+create or replace function public.mark_property_deleting() returns trigger
+language plpgsql security definer set search_path = public as $
+begin
+  perform set_config('migrate.property_deleting', old.id::text, true);
+  return old;
+end $;
+
+drop trigger if exists properties_mark_deleting on public.properties;
+create trigger properties_mark_deleting
+before delete on public.properties
+for each row execute function public.mark_property_deleting();
+
+revoke execute on function public.mark_property_deleting() from public, anon, authenticated;
 
 commit;
