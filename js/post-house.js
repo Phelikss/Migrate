@@ -85,14 +85,15 @@ form.addEventListener("submit", async (e) => {
     // re-queues edited listings for moderation without affecting availability-only changes.
     updated_at: new Date().toISOString(),
   };
-  const uploaded = []; let propId = editId, created = false, cleanupWarning = false;
+  const uploaded = []; let propId = editId, created = false, propertySaved = false, cleanupWarning = false;
   try {
     if (editId) {
       const { error } = await db.from("properties").update(row).eq("id", editId);
       if (error) throw error;
+      propertySaved = true;
     } else {
       const { data, error } = await db.from("properties").insert([{ ...row, host_id: me.user.id, status: "Available" }]).select("id").single();
-      if (error) throw error; propId = data.id; created = true;
+      if (error) throw error; propId = data.id; created = true; propertySaved = true;
     }
     // Upload new photos (path is scoped to the user's own folder, which Storage policies enforce).
     for (const [k, f] of picked.entries()) {
@@ -113,9 +114,19 @@ form.addEventListener("submit", async (e) => {
     }
   } catch (err) {
     // Roll back a half-created listing so the landlord never ends up with a photo-less ghost.
-    if (created) { try { await db.from("properties").delete().eq("id", propId); } catch {} }
-    if (uploaded.length) { try { await db.storage.from(BUCKET).remove(uploaded.map((u) => u.storage_path)); } catch {} }
-    return fail(`Couldn't ${editId ? "save" : "post"} the listing. ${friendlyError(err)}`);
+    if (created) {
+      try { await db.from("properties").delete().eq("id", propId); } catch {}
+    } else if (uploaded.length) {
+      // For an edit, remove any metadata rows created before a later photo step failed.
+      try { await db.from("property_images").delete().in("storage_path", uploaded.map((u) => u.storage_path)); } catch {}
+    }
+    if (uploaded.length) {
+      try { await db.storage.from(BUCKET).remove(uploaded.map((u) => u.storage_path)); } catch {}
+    }
+    const partial = editId && propertySaved
+      ? " Your text changes were saved and the listing has been sent for administrator review; retry the photo changes."
+      : "";
+    return fail(`Couldn't ${editId ? "finish saving" : "post"} the listing. ${friendlyError(err)}${partial}`);
   }
   msg.className = cleanupWarning ? "msg bad" : "msg ok";
   msg.textContent = cleanupWarning
