@@ -90,7 +90,7 @@ begin
   end if;
 
   perform set_config('migrate.image_change', 'off', true);
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then return old; else return new; end if;
 end $;
 
 drop trigger if exists property_images_requeue_review on public.property_images;
