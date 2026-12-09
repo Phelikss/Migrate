@@ -81,6 +81,9 @@ form.addEventListener("submit", async (e) => {
     area: v.area, location: v.location || null, contact_phone: "+" + MigrateLib.normalizeKenyanPhone(v.contact_phone),
     amenities: v.amenities.split(",").map((a) => a.trim()).filter(Boolean).slice(0, 20),
     latitude: v.latitude === "" ? null : Number(v.latitude), longitude: v.longitude === "" ? null : Number(v.longitude),
+    // Signals a landlord-submitted revision to the database trigger. The trigger
+    // re-queues edited listings for moderation without affecting availability-only changes.
+    updated_at: new Date().toISOString(),
   };
   const uploaded = []; let propId = editId, created = false;
   try {
