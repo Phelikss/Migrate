@@ -28,7 +28,7 @@ Never put the Supabase **service-role** key in this repository or in any browser
 
 ## Database
 
-`supabase/migrations/20261027000000_migrate_overhaul.sql` establishes moderation, constraints, indexes, role-protection triggers, Row Level Security and storage policies. Existing listings are backfilled as `approved`. The follow-up migration `20261209000000_requeue_edited_listings.sql` returns a listing to `pending` when its owner materially changes the advertised details; changing only availability does not require another review. Apply both migrations in timestamp order. Back up first (Dashboard → Database → Backups), then apply them using Supabase CLI or the SQL editor.
+`supabase/migrations/20261027000000_migrate_overhaul.sql` establishes moderation, constraints, indexes, role-protection triggers, Row Level Security and storage policies. Existing listings are backfilled as `approved`. The follow-up migration `20261209000000_requeue_edited_listings.sql` returns a listing to `pending` when its owner materially changes the advertised details or adds, edits or removes listing photos; changing only availability does not require another review. Apply both migrations in timestamp order. Back up first (Dashboard → Database → Backups), then apply them using Supabase CLI or the SQL editor.
 
 Create the first administrator manually (never from the app):
 
